@@ -12,3 +12,4 @@ import Kether.BinaryCosts
 import Kether.BinaryDiagonal
 import Kether.RelationBuilders
 import Kether.GrowthTransfer
+import Kether.OrderedPairs
