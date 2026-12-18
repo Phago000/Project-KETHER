@@ -31,6 +31,7 @@ inductive Index : Type
 namespace Index
 
 /-- Interpret an index as a natural number. -/
+@[expose]
 def toNat : Index → ℕ
   | z => 0
   | s i => toNat i + 1
@@ -53,16 +54,19 @@ inductive Formula : Type
   deriving DecidableEq, Repr
 
 /-- Prefix code of an index. -/
+@[expose]
 def encodeIdx : Index → List Char
   | .z => ['z']
   | .s i => 's' :: encodeIdx i
 
 /-- Prefix code of a variable. -/
+@[expose]
 def encodeVar : Var → List Char
   | .x => ['x']
   | .b i => 'b' :: encodeIdx i
 
 /-- Canonical prefix encoding of a formula. -/
+@[expose]
 def encode : Formula → List Char
   | .e u v => 'e' :: encodeVar u ++ encodeVar v
   | .m u v => 'm' :: encodeVar u ++ encodeVar v
@@ -71,14 +75,17 @@ def encode : Formula → List Char
   | .q φ => 'q' :: encode φ
 
 /-- Symbol cost of a formula: the length of its canonical encoding. -/
+@[expose]
 def Formula.len (φ : Formula) : ℕ := (encode φ).length
 
 /-- Scope validity of a variable at binding depth `d`. -/
+@[expose]
 def WellScopedVar (d : ℕ) : Var → Bool
   | .x => true
   | .b i => decide (Index.toNat i < d)
 
 /-- Scope validity of a formula at binding depth `d`. -/
+@[expose]
 def WellScoped (d : ℕ) : Formula → Bool
   | .e u v => WellScopedVar d u && WellScopedVar d v
   | .m u v => WellScopedVar d u && WellScopedVar d v
@@ -87,6 +94,7 @@ def WellScoped (d : ℕ) : Formula → Bool
   | .q φ => WellScoped (d + 1) φ
 
 /-- The nine-character alphabet of `SPEC.md`. -/
+@[expose]
 def alphabet : Finset Char := {'x', 'b', 's', 'z', 'e', 'm', 'n', 'c', 'q'}
 
 private theorem encodeIdx_mem_alphabet (i : Index) {c : Char} (hc : c ∈ encodeIdx i) :
@@ -515,6 +523,7 @@ theorem encode_injective : Function.Injective encode := by
   exact congrArg Prod.fst hpair
 
 /-- The set of formulas whose symbol cost is at most `n`. -/
+@[expose]
 def FormulasLe (n : ℕ) : Set Formula := {φ | φ.len ≤ n}
 
 /-- View an encoded formula as a word over the nine-character alphabet subtype. -/
@@ -599,6 +608,7 @@ theorem ncard_formulasLe_le (n : ℕ) :
   simpa [hcardα] using hle.trans hbound
 
 /-- Example from `SPEC.md`: the formula with code `"nqmbzx"`. -/
+@[expose]
 def zeroFormula : Formula := .n (.q (.m (.b .z) .x))
 
 theorem zeroFormula_encode : encode zeroFormula = "nqmbzx".toList := by
@@ -611,6 +621,7 @@ theorem zeroFormula_valid : WellScoped 0 zeroFormula = true := by
   decide
 
 /-- Negative regression A: a naked bound variable at depth zero. -/
+@[expose]
 def badFreeBound : Formula := .e (.b .z) .x
 
 theorem badFreeBound_encode : encode badFreeBound = "ebzx".toList := by
@@ -620,6 +631,7 @@ theorem badFreeBound_invalid : WellScoped 0 badFreeBound = false := by
   decide
 
 /-- Negative regression B: a bound variable one level beyond its scope. -/
+@[expose]
 def badOobBound : Formula := .q (.e (.b (.s .z)) .x)
 
 theorem badOobBound_encode : encode badOobBound = "qebszx".toList := by
@@ -629,6 +641,7 @@ theorem badOobBound_invalid : WellScoped 0 badOobBound = false := by
   decide
 
 /-- Positive regression C: nested binders with relative indices. -/
+@[expose]
 def nestedBound : Formula := .q (.q (.m (.b (.s .z)) (.b .z)))
 
 theorem nestedBound_encode : encode nestedBound = "qqmbszbz".toList := by
