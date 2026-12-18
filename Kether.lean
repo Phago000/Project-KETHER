@@ -13,3 +13,4 @@ import Kether.BinaryDiagonal
 import Kether.RelationBuilders
 import Kether.GrowthTransfer
 import Kether.OrderedPairs
+import Kether.FiniteGraphs
