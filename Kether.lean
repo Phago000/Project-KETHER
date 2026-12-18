@@ -3,3 +3,4 @@ import Kether.Syntax
 import Kether.Semantics
 import Kether.Diagonal
 import Kether.OneFormula
+import Kether.Binding
