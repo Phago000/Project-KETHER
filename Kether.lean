@@ -18,3 +18,4 @@ import Kether.GraphCosts
 import Kether.ObjectIteration
 import Kether.TowerGrowth
 import Kether.BinaryRelations
+import Kether.ArithmeticOps
