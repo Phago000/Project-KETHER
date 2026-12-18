@@ -19,3 +19,4 @@ import Kether.ObjectIteration
 import Kether.TowerGrowth
 import Kether.BinaryRelations
 import Kether.ArithmeticOps
+import Kether.NatPairing
