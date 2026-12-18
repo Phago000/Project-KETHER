@@ -7,3 +7,4 @@ import Kether.Binding
 import Kether.FormulaBuilders
 import Kether.Matching
 import Kether.ArithmeticTemplates
+import Kether.BinaryNumerals
