@@ -9,3 +9,4 @@ import Kether.Matching
 import Kether.ArithmeticTemplates
 import Kether.BinaryNumerals
 import Kether.BinaryCosts
+import Kether.BinaryDiagonal
