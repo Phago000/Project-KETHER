@@ -6,3 +6,4 @@ import Kether.OneFormula
 import Kether.Binding
 import Kether.FormulaBuilders
 import Kether.Matching
+import Kether.ArithmeticTemplates
