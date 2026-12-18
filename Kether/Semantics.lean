@@ -8,6 +8,7 @@ module
 public import Kether.Syntax
 public import Mathlib.Data.Fin.Rev
 public import Mathlib.ModelTheory.Semantics
+public import Mathlib.SetTheory.ZFC.VonNeumann
 
 /-!
 # Kether semantics and model-theoretic bridge
@@ -188,8 +189,280 @@ theorem eval_iff_realize {M : Type u} (E : M → M → Prop) {d : ℕ} (φ : For
       rw [← reverseEnv_pushEnv y env]
       exact ih hφ (pushEnv y env)
 
+/-! ## Rank-initial models and von Neumann naturals -/
+
+/-- The `γ`-th von Neumann rank as a type, with its membership relation. -/
+def RankModel (γ : Ordinal.{u}) : Type (u + 1) :=
+  {x : ZFSet.{u} // x ∈ ZFSet.vonNeumann γ}
+
+/-- Membership restricted to the rank model `RankModel γ`. -/
+def rankMem {γ : Ordinal.{u}} (x y : RankModel γ) : Prop :=
+  x.val ∈ y.val
+
+/-- The von Neumann natural `n` as a `ZFSet`, coerced from the ordinal `n`. -/
+noncomputable def vnNat (n : ℕ) : ZFSet.{u} :=
+  (n : Ordinal.{u}).toZFSet
+
+theorem vnNat_zero : vnNat.{u} 0 = ∅ := by
+  simp only [vnNat, Nat.cast_zero, Ordinal.toZFSet_zero]
+
+theorem vnNat_succ (n : ℕ) :
+    vnNat.{u} (n + 1) = vnNat.{u} n ∪ {vnNat.{u} n} := by
+  have h : vnNat.{u} (n + 1) = insert (vnNat.{u} n) (vnNat.{u} n) := by
+    simp only [vnNat, Nat.cast_add_one, Ordinal.toZFSet_add_one]
+  rw [h]
+  apply ZFSet.ext
+  intro z
+  simp only [ZFSet.mem_insert_iff, ZFSet.mem_union, ZFSet.mem_singleton]
+  exact or_comm
+
+theorem vnNat_injective : Function.Injective (vnNat.{u}) := by
+  intro m n h
+  have hcast : (m : Ordinal.{u}) = (n : Ordinal.{u}) :=
+    Ordinal.toZFSet_injective h
+  exact Nat.cast_injective hcast
+
+theorem vnNat_mem_iff (m n : ℕ) :
+    vnNat.{u} m ∈ vnNat.{u} n ↔ m < n := by
+  simp only [vnNat, Ordinal.toZFSet_mem_toZFSet_iff]
+  exact Nat.cast_lt
+
+theorem rank_vnNat (n : ℕ) :
+    ZFSet.rank (vnNat.{u} n) = (n : Ordinal.{u}) := by
+  simpa only [vnNat] using Ordinal.rank_toZFSet (n : Ordinal.{u})
+
+theorem vnNat_mem_vonNeumann_iff (n : ℕ) (γ : Ordinal.{u}) :
+    vnNat.{u} n ∈ ZFSet.vonNeumann γ ↔ (n : Ordinal.{u}) < γ := by
+  rw [ZFSet.mem_vonNeumann, rank_vnNat]
+
+theorem vnNat_mem_vonNeumann_of_omega0_le {γ : Ordinal.{u}}
+    (hγ : Ordinal.omega0 ≤ γ) (n : ℕ) :
+    vnNat.{u} n ∈ ZFSet.vonNeumann γ := by
+  exact (vnNat_mem_vonNeumann_iff n γ).mpr ((Ordinal.natCast_lt_omega0 n).trans_le hγ)
+
+/-- Safe naming relation for arbitrary rank models, including finite ones. -/
+def NamesIn (γ : Ordinal.{u}) (φ : Formula) (k : ℕ) : Prop :=
+  vnNat.{u} k ∈ ZFSet.vonNeumann γ ∧
+    ∃ h : WellScoped 0 φ = true,
+      ∀ a : RankModel γ, Eval rankMem φ h a Fin.elim0 ↔ a.val = vnNat.{u} k
+
+/-- Official naming relation at an address with `ω ≤ γ`. -/
+def Name (γ : Ordinal.{u}) (hγ : Ordinal.omega0 ≤ γ) (φ : Formula) (k : ℕ) : Prop :=
+  let _ := hγ
+  ∃ h : WellScoped 0 φ = true,
+    ∀ a : RankModel γ, Eval rankMem φ h a Fin.elim0 ↔ a.val = vnNat.{u} k
+
+theorem name_iff_namesIn {γ : Ordinal.{u}} (hγ : Ordinal.omega0 ≤ γ) (φ : Formula)
+    (k : ℕ) : Name γ hγ φ k ↔ NamesIn γ φ k := by
+  simp only [Name, NamesIn]
+  constructor
+  · rintro ⟨h, hEval⟩
+    exact ⟨vnNat_mem_vonNeumann_of_omega0_le hγ k, h, hEval⟩
+  · rintro ⟨_, h, hEval⟩
+    exact ⟨h, hEval⟩
+
+theorem namesIn_unique {γ : Ordinal.{u}} {φ : Formula} {k l : ℕ}
+    (hk : NamesIn γ φ k) (hl : NamesIn γ φ l) : k = l := by
+  rcases hk with ⟨hkmem, hkws, hkeval⟩
+  rcases hl with ⟨_, hlws, hleval⟩
+  have hws : hkws = hlws := Subsingleton.elim _ _
+  let a : RankModel γ := ⟨vnNat.{u} k, hkmem⟩
+  have hk_eval : Eval rankMem φ hkws a Fin.elim0 := (hkeval a).mpr rfl
+  have hl_eval : Eval rankMem φ hlws a Fin.elim0 := hws ▸ hk_eval
+  exact vnNat_injective ((hleval a).mp hl_eval)
+
+theorem name_unique {γ : Ordinal.{u}} {hγ : Ordinal.omega0 ≤ γ} {φ : Formula} {k l : ℕ}
+    (hk : Name γ hγ φ k) (hl : Name γ hγ φ l) : k = l :=
+  namesIn_unique ((name_iff_namesIn hγ φ k).mp hk) ((name_iff_namesIn hγ φ l).mp hl)
+
+theorem not_namesIn_of_invalid {γ : Ordinal.{u}} {φ : Formula} {k : ℕ}
+    (hinvalid : WellScoped 0 φ = false) : ¬ NamesIn γ φ k := by
+  rintro ⟨_, hws, _⟩
+  rw [hinvalid] at hws
+  exact Bool.false_ne_true hws
+
+theorem not_name_of_invalid {γ : Ordinal.{u}} {hγ : Ordinal.omega0 ≤ γ} {φ : Formula}
+    {k : ℕ} (hinvalid : WellScoped 0 φ = false) : ¬ Name γ hγ φ k := by
+  intro hname
+  exact not_namesIn_of_invalid hinvalid ((name_iff_namesIn hγ φ k).mp hname)
+
+/-- `zeroFormula` names the empty set, equivalently the natural `0`, in every `V_γ`, `ω ≤ γ`. -/
+theorem zeroFormula_names_zero {γ : Ordinal.{u}} (hγ : Ordinal.omega0 ≤ γ) :
+    Name γ hγ zeroFormula 0 := by
+  refine ⟨by decide, ?_⟩
+  intro a
+  rw [vnNat_zero]
+  simp only [zeroFormula, Eval, EvalVar, rankMem]
+  constructor
+  · intro hno
+    rw [ZFSet.eq_empty]
+    intro z hz
+    have hzV : z ∈ ZFSet.vonNeumann γ :=
+      (ZFSet.isTransitive_vonNeumann γ).subset_of_mem a.property hz
+    exact hno ⟨⟨z, hzV⟩, hz⟩
+  · intro hempty
+    rintro ⟨y, hy⟩
+    rw [hempty] at hy
+    exact ZFSet.notMem_empty y.val hy
+
+/-- The tautology `x = x`. -/
+def tautFormula : Formula := .e .x .x
+
+/-- The contradiction `¬ (x = x)`. -/
+def contraFormula : Formula := .n (.e .x .x)
+
+private theorem eval_tautFormula {M : Type u} (E : M → M → Prop) {d : ℕ}
+    (h : WellScoped d tautFormula = true) (a : M) (env : Fin d → M) :
+    Eval E tautFormula h a env := by
+  simp only [tautFormula, Eval, EvalVar]
+
+theorem not_name_tautology {γ : Ordinal.{u}} (hγ : Ordinal.omega0 ≤ γ) (k : ℕ) :
+    ¬ Name γ hγ tautFormula k := by
+  rintro ⟨hws, hEval⟩
+  let a0 : RankModel γ := ⟨vnNat.{u} 0, vnNat_mem_vonNeumann_of_omega0_le hγ 0⟩
+  let a1 : RankModel γ := ⟨vnNat.{u} 1, vnNat_mem_vonNeumann_of_omega0_le hγ 1⟩
+  have h0_eval : Eval rankMem tautFormula hws a0 Fin.elim0 :=
+    eval_tautFormula rankMem hws a0 Fin.elim0
+  have h1_eval : Eval rankMem tautFormula hws a1 Fin.elim0 :=
+    eval_tautFormula rankMem hws a1 Fin.elim0
+  have h0 : vnNat.{u} 0 = vnNat.{u} k := (hEval a0).mp h0_eval
+  have h1 : vnNat.{u} 1 = vnNat.{u} k := (hEval a1).mp h1_eval
+  have h01 : (0 : ℕ) = 1 := vnNat_injective (h0.trans h1.symm)
+  exact Nat.zero_ne_one h01
+
+theorem not_namesIn_contradiction (γ : Ordinal.{u}) (k : ℕ) :
+    ¬ NamesIn γ contraFormula k := by
+  rintro ⟨hkmem, hws, hEval⟩
+  let a : RankModel γ := ⟨vnNat.{u} k, hkmem⟩
+  have he : Eval rankMem contraFormula hws a Fin.elim0 := (hEval a).mpr rfl
+  simp only [contraFormula, Eval, EvalVar] at he
+  exact he trivial
+
+theorem not_name_contradiction {γ : Ordinal.{u}} (hγ : Ordinal.omega0 ≤ γ) (k : ℕ) :
+    ¬ Name γ hγ contraFormula k := by
+  intro hname
+  exact not_namesIn_contradiction γ k ((name_iff_namesIn hγ contraFormula k).mp hname)
+
+theorem not_namesIn_finite_missing (φ : Formula) (k : ℕ) (hk : 2 ≤ k) :
+    ¬ NamesIn (2 : Ordinal.{0}) φ k := by
+  rintro ⟨hkmem, _⟩
+  rw [vnNat_mem_vonNeumann_iff] at hkmem
+  have hk' : (2 : Ordinal.{0}) ≤ (k : Ordinal.{0}) := by exact_mod_cast hk
+  exact (not_lt_of_ge hk') hkmem
+
+theorem vOmega_names_zero :
+    Name Ordinal.omega0.{0} le_rfl zeroFormula (0 : ℕ) :=
+  zeroFormula_names_zero le_rfl
+
+/-! ## Directed regression tests in `V₂` -/
+
+private theorem vnNat_zero_mem_one : vnNat.{u} 0 ∈ vnNat.{u} 1 := by
+  rw [vnNat_succ, ZFSet.mem_union, ZFSet.mem_singleton]
+  exact Or.inr rfl
+
+private theorem vnNat_one_not_mem_zero : vnNat.{u} 1 ∉ vnNat.{u} 0 := by
+  rw [vnNat_zero]
+  exact ZFSet.notMem_empty _
+
+/-- The empty set as an element of `V₂`. -/
+noncomputable def u0 : RankModel (2 : Ordinal.{0}) :=
+  ⟨vnNat.{0} 0, by
+    rw [vnNat_mem_vonNeumann_iff]
+    exact Nat.cast_lt.mpr (by decide : 0 < 2)⟩
+
+/-- The singleton `{∅}` as an element of `V₂`. -/
+noncomputable def v1 : RankModel (2 : Ordinal.{0}) :=
+  ⟨vnNat.{0} 1, by
+    rw [vnNat_mem_vonNeumann_iff]
+    exact Nat.cast_lt.mpr (by decide : 1 < 2)⟩
+
+/-- A two-level environment with `v1` newest and `u0` at relative index one. -/
+noncomputable def env2 : Fin 2 → RankModel (2 : Ordinal.{0}) :=
+  pushEnv v1 (pushEnv u0 Fin.elim0)
+
+/-- The formula `∃ y, y ∈ x`, with code `"qmbzx"`. -/
+def hasElemFormula : Formula := .q (.m (.b .z) .x)
+
+theorem hasElemFormula_encode : encode hasElemFormula = "qmbzx".toList := by
+  decide
+
+@[simp]
+private theorem env2_zero : env2 0 = v1 := rfl
+
+@[simp]
+private theorem env2_one : env2 1 = u0 := rfl
+
+theorem v2_mem_dir_true :
+    Eval rankMem (.m (.b (.s .z)) (.b .z)) (by decide) u0 env2 := by
+  change u0.val ∈ v1.val
+  exact vnNat_zero_mem_one
+
+theorem v2_mem_dir_false :
+    ¬ Eval rankMem (.m (.b .z) (.b (.s .z))) (by decide) u0 env2 := by
+  change v1.val ∈ u0.val → False
+  exact vnNat_one_not_mem_zero
+
+theorem v2_mem_dir_true_realize :
+    letI : LSet.Structure (RankModel (2 : Ordinal.{0})) := relStruct rankMem
+    (translate (.m (.b (.s .z)) (.b .z)) (by decide)).Realize
+      (fun _ : Unit => u0) (reverseEnv env2) :=
+  (eval_iff_realize rankMem (.m (.b (.s .z)) (.b .z)) (by decide) u0 env2).mp
+    v2_mem_dir_true
+
+theorem v2_mem_dir_false_not_realize :
+    letI : LSet.Structure (RankModel (2 : Ordinal.{0})) := relStruct rankMem
+    ¬ (translate (.m (.b .z) (.b (.s .z))) (by decide)).Realize
+      (fun _ : Unit => u0) (reverseEnv env2) := by
+  intro hreal
+  exact v2_mem_dir_false
+    ((eval_iff_realize rankMem (.m (.b .z) (.b (.s .z))) (by decide) u0 env2).mpr hreal)
+
+theorem v2_nestedBound_true :
+    Eval rankMem nestedBound (by decide) u0 Fin.elim0 := by
+  change ∃ y₁ y₂ : RankModel (2 : Ordinal.{0}), y₁.val ∈ y₂.val
+  exact ⟨u0, v1, vnNat_zero_mem_one⟩
+
+theorem v2_freeVar_unshadowed_false :
+    ¬ Eval rankMem hasElemFormula (by decide) u0 Fin.elim0 := by
+  change (∃ y : RankModel (2 : Ordinal.{0}), y.val ∈ u0.val) → False
+  rintro ⟨y, hy⟩
+  have hu : u0.val = (∅ : ZFSet.{0}) := vnNat_zero
+  rw [hu] at hy
+  exact ZFSet.notMem_empty y.val hy
+
+theorem v2_freeVar_unshadowed_true :
+    Eval rankMem hasElemFormula (by decide) v1 Fin.elim0 := by
+  change ∃ y : RankModel (2 : Ordinal.{0}), y.val ∈ v1.val
+  exact ⟨u0, vnNat_zero_mem_one⟩
+
 /-! ## Axiom audit -/
 
+#print axioms hasElemFormula_encode
+#print axioms v2_nestedBound_true
+#print axioms v2_freeVar_unshadowed_false
+#print axioms v2_freeVar_unshadowed_true
+#print axioms v2_mem_dir_true
+#print axioms v2_mem_dir_false
+#print axioms v2_mem_dir_true_realize
+#print axioms v2_mem_dir_false_not_realize
+#print axioms not_name_tautology
+#print axioms not_namesIn_contradiction
+#print axioms not_name_contradiction
+#print axioms not_namesIn_finite_missing
+#print axioms vOmega_names_zero
+#print axioms zeroFormula_names_zero
+#print axioms namesIn_unique
+#print axioms name_unique
+#print axioms not_namesIn_of_invalid
+#print axioms not_name_of_invalid
+#print axioms name_iff_namesIn
+#print axioms vnNat_zero
+#print axioms vnNat_succ
+#print axioms vnNat_injective
+#print axioms vnNat_mem_iff
+#print axioms rank_vnNat
+#print axioms vnNat_mem_vonNeumann_iff
+#print axioms vnNat_mem_vonNeumann_of_omega0_le
 #print axioms pushEnv_zero
 #print axioms pushEnv_succ
 #print axioms reverseEnv_reverseEnv
