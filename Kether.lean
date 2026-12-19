@@ -23,3 +23,4 @@ import Kether.NatPairing
 import Kether.PrimrecRepresent
 import Kether.ComputableRepresent
 import Kether.Uncomputability
+import Kether.SyntaxCode
