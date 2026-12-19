@@ -22,3 +22,4 @@ import Kether.ArithmeticOps
 import Kether.NatPairing
 import Kether.PrimrecRepresent
 import Kether.ComputableRepresent
+import Kether.Uncomputability
