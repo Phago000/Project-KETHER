@@ -26,3 +26,4 @@ import Kether.Uncomputability
 import Kether.SyntaxCode
 import Kether.SyntaxPrimrec
 import Kether.EnvRank
+import Kether.InternalSat
