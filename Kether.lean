@@ -24,3 +24,4 @@ import Kether.PrimrecRepresent
 import Kether.ComputableRepresent
 import Kether.Uncomputability
 import Kether.SyntaxCode
+import Kether.SyntaxPrimrec
