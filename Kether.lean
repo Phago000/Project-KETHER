@@ -21,3 +21,4 @@ import Kether.BinaryRelations
 import Kether.ArithmeticOps
 import Kether.NatPairing
 import Kether.PrimrecRepresent
+import Kether.ComputableRepresent
