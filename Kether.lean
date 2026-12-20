@@ -34,3 +34,4 @@ import Kether.LadderDomination
 import Kether.ReflectionSyntax
 import Kether.LeastTI
 import Kether.FiniteReflection
+import Kether.OmegaSeparation
