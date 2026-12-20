@@ -7,15 +7,16 @@ module
 public import Kether.BinaryDiagonal
 public import Kether.TowerGrowth
 public import Kether.Uncomputability
+public import Kether.LadderDomination
 /-!
-# Level I & Level I+ independent core audit
-This module is a read-only audit surface for the twenty-four audited Level I and
-Level I+ core modules. It imports the core modules directly and prints the axiom
-dependencies of 110 selected core definitions and theorems (86 Level I + 24
-Level I+), grouped by layer. It introduces no definitions or proofs of its own,
-and deliberately does not import `Kether.lean` or `Kether.SmokeTest`. Keeping
-this audit in a separate module leaves the main `import Kether` entry point
-silent.
+# Level I, Level I+ & Level II independent core audit
+This module is a read-only audit surface for the thirty-two audited core
+modules of Level I, Level I+ and Level II. It imports the core modules directly
+and prints the axiom dependencies of 142 selected core definitions and theorems
+(86 Level I + 24 Level I+ + 32 Level II), grouped by layer. It introduces no
+definitions or proofs of its own, and deliberately does not import `Kether.lean`
+or `Kether.SmokeTest`. Keeping this audit in a separate module leaves the main
+`import Kether` entry point silent.
 -/
 namespace Kether
 /-! ## Syntax (5) -/
@@ -152,4 +153,44 @@ namespace Kether
 #print axioms D_eventually_dominates_computable
 #print axioms D_not_computable
 #print axioms D_omega_not_computable
+/-! ## SyntaxCode (4) -/
+#print axioms codeFormula
+#print axioms decodeFormula_codeFormula
+#print axioms decodeFormula_eq_some_iff
+#print axioms codeFormula_injective
+/-! ## SyntaxPrimrec (4) -/
+#print axioms isFormulaCode_representable
+#print axioms lenCode_representable
+#print axioms wellScopedCode_representable
+#print axioms wellScopedCode_eq_one_iff
+/-! ## EnvRank (4) -/
+#print axioms envGraph
+#print axioms truthSet
+#print axioms truthSet_mem_vonNeumann
+#print axioms uniform_rank_slack_six
+/-! ## InternalSat (4) -/
+#print axioms isSatTableAt
+#print axioms eval_isSatTableAt_unique
+#print axioms eval_isSatTableAt_truthSet
+#print axioms eval_satZeroAt_iff
+/-! ## RankLocate (4) -/
+#print axioms isMaxLimitOrdAt
+#print axioms isVGammaAt
+#print axioms eval_isRankSeqAt_rankMem_iff
+#print axioms eval_isVGammaAt_rankMem_iff
+/-! ## JumpDomination (4) -/
+#print axioms jumpAt
+#print axioms eval_jumpAt_iff
+#print axioms name_bindStep_jumpAt
+#print axioms uniform_plus_omega_domination
+/-! ## LadderLocate (4) -/
+#print axioms isVGammaPlusAt
+#print axioms dStepAt
+#print axioms eval_isVGammaPlusAt_rankMem_iff
+#print axioms eval_dStepAt_iff
+/-! ## LadderDomination (4) -/
+#print axioms ladderMax
+#print axioms exists_eq_ladderMax
+#print axioms uniform_ladder_iteration_domination
+#print axioms uniform_ladder_iteration_domination_forall
 end Kether
