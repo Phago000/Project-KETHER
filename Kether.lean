@@ -35,3 +35,4 @@ import Kether.ReflectionSyntax
 import Kether.LeastTI
 import Kether.FiniteReflection
 import Kether.OmegaSeparation
+import Kether.DefBaseDomination
