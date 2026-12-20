@@ -29,3 +29,4 @@ import Kether.EnvRank
 import Kether.InternalSat
 import Kether.RankLocate
 import Kether.JumpDomination
+import Kether.LadderLocate
