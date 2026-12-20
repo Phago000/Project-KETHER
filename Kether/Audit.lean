@@ -8,15 +8,17 @@ public import Kether.BinaryDiagonal
 public import Kether.TowerGrowth
 public import Kether.Uncomputability
 public import Kether.LadderDomination
+public import Kether.OmegaSeparation
+public import Kether.DefBaseDomination
 /-!
-# Level I, Level I+ & Level II independent core audit
-This module is a read-only audit surface for the thirty-two audited core
-modules of Level I, Level I+ and Level II. It imports the core modules directly
-and prints the axiom dependencies of 142 selected core definitions and theorems
-(86 Level I + 24 Level I+ + 32 Level II), grouped by layer. It introduces no
-definitions or proofs of its own, and deliberately does not import `Kether.lean`
-or `Kether.SmokeTest`. Keeping this audit in a separate module leaves the main
-`import Kether` entry point silent.
+# Level I, Level I+, Level II & Level III independent core audit
+This module is a read-only audit surface for the thirty-seven audited core
+modules of Level I, Level I+, Level II and Level III. It imports the core
+modules directly and prints the axiom dependencies of 172 selected core
+definitions and theorems (86 Level I + 24 Level I+ + 32 Level II + 30 Level III),
+grouped by layer. It introduces no definitions or proofs of its own, and
+deliberately does not import `Kether.lean` or `Kether.SmokeTest`. Keeping this
+audit in a separate module leaves the main `import Kether` entry point silent.
 -/
 namespace Kether
 /-! ## Syntax (5) -/
@@ -193,4 +195,39 @@ namespace Kether
 #print axioms exists_eq_ladderMax
 #print axioms uniform_ladder_iteration_domination
 #print axioms uniform_ladder_iteration_domination_forall
+/-! ## ReflectionSyntax (6) -/
+#print axioms ReflFormula
+#print axioms ReflSat
+#print axioms truncPred
+#print axioms elementaryEquiv_iff_rfree
+#print axioms TI
+#print axioms TI_iff_LRefl
+/-! ## LeastTI (6) -/
+#print axioms leastTI
+#print axioms leastTI_TI
+#print axioms leastTI_le
+#print axioms TI.isInaccessible
+#print axioms leastTI_add_omega0_lt
+#print axioms leastTI_isInaccessible
+/-! ## FiniteReflection (6) -/
+#print axioms theoryPred
+#print axioms truncPred_sep_theoryPred_eq
+#print axioms reflectionSentence
+#print axioms reflectionSentence_holds_at_TI
+#print axioms TI.finiteReflection
+#print axioms finiteReflection
+/-! ## OmegaSeparation (6) -/
+#print axioms TruncatedSat
+#print axioms TI.truncatedSat_reflect
+#print axioms sepReflSentence
+#print axioms sepSentence_iff
+#print axioms sepSentence_false_below_leastTI
+#print axioms omegaSeparation
+/-! ## DefBaseDomination (6) -/
+#print axioms DefinableOrd
+#print axioms def_addω
+#print axioms defSimRel
+#print axioms def_dom
+#print axioms TI.def_plusω_dom
+#print axioms def_plusω_dom
 end Kether
