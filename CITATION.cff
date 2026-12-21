@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "Project KETHER: Lean 4 Formalization of the Kether Reflection Hierarchy"
+message: "If you reference this formalization, please cite it using the metadata from this file."
+type: software
+authors:
+  - name: "Phago000"
+repository-code: "https://github.com/Phago000/Project-KETHER"
+license: "Apache-2.0"
+version: "0.1.0"
+date-released: "2026-12-21"
+keywords:
+  - lean4
+  - mathlib4
+  - formal-verification
+  - set-theory
+  - large-cardinals
+  - googology
+  - totally-indescribable
