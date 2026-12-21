@@ -2,6 +2,7 @@
 
 [![Lean 4.37.0](https://img.shields.io/badge/Lean-v4.37.0-blue.svg)](https://lean-lang.org/)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-lightblue.svg)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25468085.svg)](https://doi.org/10.5281/zenodo.25468085)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Phago000/Project-KETHER/blob/main/colab/Project_KETHER_Independent_Verify.ipynb)
 
 A Lean 4.37.0 / Mathlib4 formalization of a 9-character first-order set-theoretic naming hierarchy $D_\gamma(n)$, internalized Tarski truth over finite-function environments, uniform $+\omega$ ladder domination, and reflection and separation results at the least Totally Indescribable ordinal $\kappa_0$.
