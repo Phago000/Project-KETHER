@@ -73,7 +73,7 @@ Ported verbatim from `Chora/OrigCNFSyntax`, `OrigSymbolCode`, `OrigMetaCode`, `O
 ## 2. Three Completion Semantics & Five-Term Interpretation Hierarchy
 
 For $\alpha < \varepsilon_0$ and a $\Theta$-free formula $P$ (`hasTheta P = false`), let
-$$W_\alpha(P) := \{ a \in A_\alpha \mid \mathrm{OrigEvalWith}\ A_\alpha\ u_\alpha\ (\lambda\_.\emptyset)\ P\ (\lambda\_.\ a) \}.$$
+$$W_\alpha(P) := \{ a \in A_\alpha \mid \mathrm{OrigEvalWith}\ A_\alpha\ u_\alpha\ (\lambda\ x.\,\emptyset)\ P\ (\lambda\ x.\,a) \}.$$
 
 1. **Weak `Henkin₁` completion (`IsHenkin1Valid h α Θ`):**
    $\Theta : \mathrm{ZFSet}.\{0\} \to \mathrm{ZFSet}.\{0\}$ maps $A_\alpha \to A_\alpha$ and for every `P : OrigFormula` and `j : ℕ`, if `hasTheta P = false`, `freeVars P ⊆ {j}`, and $W_\alpha(P) \neq \emptyset$, then $\Theta(\overline{\mathrm{origMetaCode}(P)}) \in W_\alpha(P)$.  
@@ -85,8 +85,8 @@ $$W_\alpha(P) := \{ a \in A_\alpha \mid \mathrm{OrigEvalWith}\ A_\alpha\ u_\alph
 3. **Five-Term Hierarchy (non-interchange of `min` and iteration frozen):**
    - `GardenCanonical h` ($C$): `hasTheta P = false` restriction of `OrigDefIn_With`.
    - `OrigLNGN_Valid h` ($V$): `OrigDefIn_Valid h i P m := ∀ Θ, IsHenkin1Valid h (α(i)) Θ → OrigDefIn_With h (const Θ) i P m`.
-   - `OrigLNGN_Inf h` ($I$): $\min \{ \mathrm{OrigLNGN\_With}(h, \vec{\Theta}) \mid \mathrm{IsHenkin1ValidFamily}(h, \vec{\Theta}) \}$ (minimizing over ONE fixed ordinal-indexed family across all 10 steps).
-   - `OrigLNGN_WOInf h` ($\mathrm{WOInf}$): $\min \{ \mathrm{OrigLNGN\_With}(h, \vec{\Theta}^R) \mid \mathrm{IsStrictWellOrderOn}(R, A) \}$ (minimizing over ONE fixed ambient well-order $R$ of $V_K$ across all 10 steps).
+   - `OrigLNGN_Inf h` ($I$): `min { OrigLNGN_With h Θ_fam | IsHenkin1ValidFamily h Θ_fam }` (minimizing over ONE fixed ordinal-indexed family across all 10 steps).
+   - `OrigLNGN_WOInf h` ($\mathrm{WOInf}$): `min { OrigLNGN_With h (thetaOfWellOrder h R) | IsStrictWellOrderOn R A }` (minimizing over ONE fixed ambient well-order $R$ of $V_K$ across all 10 steps).
    - `OrigLNGN h` ($O$): Global-`WellOrderingRel`-induced single-model reference value `OrigLNGN_With h (origHenkinAt h)` (under Kether Level IV's verbatim unparenthesized-`∈` coding).
 4. **Historical FOU benchmark (`FOU10_NoTheta h`):**
    10-character `{=, ∈, U}` de Bruijn syntax (no `Θ`) evaluated over $(V_K, \in, u_K)$ (with $u_K(\beta.\mathrm{toZFSet}) = A_\beta$ for $\beta < \varepsilon_0$, else $\emptyset$), 10-step forward iteration from `hyper10` (explicitly labeled as a Kether-defined `Θ`-free FOU benchmark, not conflated with the Japanese coding).
@@ -98,20 +98,28 @@ $$W_\alpha(P) := \{ a \in A_\alpha \mid \mathrm{OrigEvalWith}\ A_\alpha\ u_\alph
 Let $B(h) := \min\big(D_\tau(10^{100}),\ \min(\mathrm{ketherMirrorNumber}\ h,\ \mathrm{ketherNumber}\ h)\big)$.
 
 - **Theorem A (`literal_multivar_henkin_inconsistent`):** Any domain with $\ge 2$ distinct elements admits no literal multi-variable Henkin selector (`P ≡ x₀ = x₁`).
-- **Theorem B (`exists_wo_henkin1_exceeding_any_bound` & `exists_henkin1_family_exceeding_any_bound`):**  
-  $$\forall N : \mathbb{N},\ \exists R,\ \mathrm{IsStrictWellOrderOn}(R, V_K) \land N < \mathrm{OrigLNGN\_With}(h, \vec{\Theta}^R)$$
+- **Theorem B (`exists_wo_henkin1_exceeding_any_bound` & `exists_henkin1_family_exceeding_any_bound`):**
+  ```text
+  ∀ N : ℕ, ∃ R, IsStrictWellOrderOn R V_K ∧ N < OrigLNGN_With h (thetaOfWellOrder h R)
+  ```
   proved via the nontrivial witness formula `origNonempty0` ($P(x_0) \equiv \exists x_1\,(x_1 \in x_0)$, i.e., $x_0 \neq \emptyset$, whose witness set is $U(0) \setminus \{\emptyset\} \ni \overline{M}$ for every $M \ge 1$) combined with `promotedWellOrderOn` and an explicit **10-step fixed-budget persistence lemma** ($B_0 \le \mathrm{hyper10}$, $\forall n \ge B_0,\ F_{\vec{\Theta}^R}(n) \ge \max(N+1, B_0)$). Public wording: *No natural-number bound independent of the Henkin interpretation can dominate all admissible (even coherent well-order-induced) single-model Garden values.*
 - **Theorem C (Anti-Collapse & Semantic Preservation):**
   1. `henkin1_recovers_sentence_truth`: for every `Θ`-free sentence $\sigma$ and every `IsHenkin1Valid h α Θ`, $\Theta(\overline{\mathrm{origMetaCode}(Q_\sigma)}) = \overline{1} \iff \mathcal{A}_\alpha \models \sigma$.
   2. `origWOU0_strict_wellOrder_of_henkin1`: for every `IsHenkin1Valid h 1 Θ`, $\Theta(\overline{\mathrm{origMetaCode}(\mathrm{origWOU0Formula})}) \in A_1$ is an **external** strict well-order of $A_0$ (reflecting full subsets of $A_0$ inside $A_1$).
 - **Theorem D (`garden_five_term_chain`):**
-  $$\mathrm{GardenCanonical}\ h \le \mathrm{OrigLNGN\_Valid}\ h \le \mathrm{OrigLNGN\_Inf}\ h \le \mathrm{OrigLNGN\_WOInf}\ h \le \mathrm{OrigLNGN}\ h.$$
+  ```text
+  GardenCanonical h ≤ OrigLNGN_Valid h ≤ OrigLNGN_Inf h ≤ OrigLNGN_WOInf h ≤ OrigLNGN h
+  ```
 - **Theorem E (Uniform Pure-`{∈}` Representation):** Fixed parameter-free `Kether.Formula`s `fou10NoThetaFormula` and `origLngnWOInfFormula` (independent of `h` and `δ`) satisfying `.len < 10 ^ 100` and naming `FOU10_NoTheta h` and `OrigLNGN_WOInf h` respectively in $(V_\delta, \in)$ for every limit ordinal $\delta > K$.
 - **Theorem F (`garden_concrete_simultaneous_domination`):**
-  $$\max(\mathrm{FOU10\_NoTheta}\ h,\ \mathrm{OrigLNGN\_WOInf}\ h) < B(h),$$
+  ```text
+  max (FOU10_NoTheta h) (OrigLNGN_WOInf h) < B(h)
+  ```
   with `GardenCanonical h`, `OrigLNGN_Valid h`, `OrigLNGN_Inf h < B(h)` as immediate transitivity corollaries. *(Concrete `ketherMirrorNumber h < ketherNumber h` is explicitly out of scope for `v0.2.0`.)*
 - **Theorem G (`exists_wo_model_dominated_by_kether`):**
-  $$\exists R,\ \mathrm{IsStrictWellOrderOn}(R, V_K) \land \mathrm{OrigLNGN\_With}(h, \vec{\Theta}^R) < B(h).$$
+  ```text
+  ∃ R, IsStrictWellOrderOn R V_K ∧ OrigLNGN_With h (thetaOfWellOrder h R) < B(h)
+  ```
 
 ---
 
