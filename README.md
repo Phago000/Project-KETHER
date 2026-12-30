@@ -2,12 +2,12 @@
 
 [![Lean 4.37.0](https://img.shields.io/badge/Lean-v4.37.0-blue.svg)](https://lean-lang.org/)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-lightblue.svg)](LICENSE)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25468085.svg)](https://doi.org/10.5281/zenodo.25468085)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25800710.svg)](https://doi.org/10.5281/zenodo.25800710)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Phago000/Project-KETHER/blob/main/colab/Project_KETHER_Independent_Verify.ipynb)
 
 A Lean 4.37.0 / Mathlib4 formalization of a 9-character first-order set-theoretic naming hierarchy $D_\gamma(n)$, internalized Tarski truth over finite-function environments, uniform $+\omega$ ladder domination, and reflection and separation results at the least Totally Indescribable ordinal $\kappa_0$.
 
-Every module in the repository compiles with zero `sorry`, zero `native_decide`, and zero custom `axiom` declarations. All 1,194 unique public declarations across the 38 core modules (32,799 lines of Lean) depend only on the standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). The frozen mathematical specification is in [SPEC.md](SPEC.md).
+Every module in the repository compiles with zero `sorry`, zero `native_decide`, and zero custom `axiom` declarations. The frozen v0.1.0 core (38 modules, 32,799 lines of Lean; 1,194 unique public declarations) and the purely additive v0.2.0 Level IV extension (`Kether/Comparison/Garden/`, 27 Lean files, 30,965 lines; 34 audited Level IV declarations in `Kether/AuditLevel4.lean`) depend only on the standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). The mathematical specifications are in [SPEC.md](SPEC.md) (Levels 0–III) and [LEVEL4_SPEC.md](LEVEL4_SPEC.md) (Level IV).
 
 ## The object language
 
@@ -51,6 +51,18 @@ All Level III results take the large-cardinal assumption `h : ∃ κ : Ordinal.{
 - `omegaSeparation` (`Kether/OmegaSeparation.lean`): for every $\alpha < \kappa_0$, $\neg(V_{\alpha+\omega} \equiv_{\mathcal{L}_\in} V_{\kappa_0+\omega})$.
 - `def_plusω_dom` (`Kether/DefBaseDomination.lean`): for every $\alpha < \kappa_0$ definable without parameters in $V_{\kappa_0+\omega}$ by a 9-character formula, there exists $C_\alpha \in \mathbb{N}$ such that $D_{\alpha+\omega}(n) < D_{\kappa_0+\omega}(n)$ for all $n \ge C_\alpha$.
 
+**Level IV (`v0.2.0` — Comparison/Garden, purely additive)**
+
+All Level IV files live under `Kether/Comparison/Garden/` with `Kether/Comparison/Garden.lean`, `Kether/AuditLevel4.lean`, and [LEVEL4_SPEC.md](LEVEL4_SPEC.md), leaving all 50 frozen v0.1.0 files byte-identical.
+
+- `literal_multivar_henkin_inconsistent` (`Kether/Comparison/Garden/OrigHenkin.lean`, no large-cardinal hypothesis): on any domain of cardinality $\ge 2$, no total function satisfies the literal multivariable Henkin witness axiom.
+- `exists_wo_henkin1_exceeding_any_bound` and `exists_henkin1_family_exceeding_any_bound` (`Kether/Comparison/Garden/GardenTargets.lean`): uniform arbitrary-choice unboundedness — for every $N \in \mathbb{N}$, there exists a coherent well-order of $V_K$ (and a valid weak $\mathrm{Henkin}_1$ family) whose 10-step `OrigLNGN_With` strictly exceeds $N$.
+- `henkin1_recovers_sentence_truth` and `origWOU0_strict_wellOrder_of_henkin1` (`Kether/Comparison/Garden/OrigHenkin.lean`, `Kether/Comparison/Garden/OrigWOU0.lean`): per-sentence truth recovery for closed $\Theta$-free sentences and a genuine external strict well-order of $U(0)$ at layer 1.
+- `garden_five_term_chain` (`Kether/Comparison/Garden/GardenTargets.lean`): five-term interpretation hierarchy `GardenCanonical h ≤ OrigLNGN_Valid h ≤ OrigLNGN_Inf h ≤ OrigLNGN_WOInf h ≤ OrigLNGN h`, with `exists_wo_realizing_origLNGN_WOInf`.
+- `garden_concrete_simultaneous_domination` (`Kether/Comparison/Garden/OrigDomination.lean`, conditional on `h : ∃ κ : Ordinal.{0}, TI κ`): via fixed parameter-free pure-`{∈}` formulas of length $< 10^{100}$,
+  `max (FOU10_NoTheta h) (OrigLNGN_WOInf h) < min (D (leastTI h) (10^100)) (min (ketherMirrorNumber h) (ketherNumber h))`,
+  with existential single-model corollaries `exists_wo_model_dominated_by_kether` and `exists_henkin1_model_dominated_by_kether`.
+
 ## Kether's Mirror and The Kether Number
 
 `Kether/KetherNumber.lean` defines the hierarchy $K_\alpha(n) := D_{\kappa_0 + \omega \cdot \alpha}(n)$ (`KetherHier h α n`) and two specific numbers parameterized by `h : ∃ κ : Ordinal.{u}, TI κ`:
@@ -69,10 +81,11 @@ Proved properties in `Kether/KetherNumber.lean` include:
 
 | Place | Contents |
 | :--- | :--- |
-| `Kether/` | 38 core modules (32,799 lines), `Audit.lean` (172 curated `#print axioms` checks), and `SmokeTest.lean` |
-| `Kether.lean` | Root import file |
-| `SPEC.md` | Frozen mathematical specification (v0.1) |
-| `colab/` | Standalone Python notebook for clean-VM verification on Google Colab |
+| `Kether/` | 38 frozen v0.1.0 core modules (32,799 lines), `Audit.lean` (172 checks), `SmokeTest.lean`, plus additive Level IV (`Comparison/Garden/`, 27 Lean files, 30,965 lines, and `AuditLevel4.lean` with 34 checks) |
+| `Kether.lean` | Frozen v0.1.0 root import file |
+| `SPEC.md` | Frozen mathematical specification (Levels 0–III, v0.1) |
+| `LEVEL4_SPEC.md` | Level IV (Comparison/Garden) specification and explicit semantic boundaries (v0.2.0) |
+| `colab/` | Standalone Python notebook for v0.1.0 clean-VM verification on Google Colab (Level IV notebook and 0-DIFF log attached to the [v0.2.0 Release](https://github.com/Phago000/Project-KETHER/releases/tag/v0.2.0)) |
 
 Five annotated milestone tags mark the audited checkpoints of the history:
 
@@ -92,7 +105,8 @@ Five annotated milestone tags mark the audited checkpoints of the history:
 - **Set models vs. proper-class $V$.** Inside set-sized ZFC models, $\kappa_0$ sits strictly above the least strongly inaccessible, Mahlo, and weakly compact cardinals (as well as $\varepsilon_0$-sequences of Grothendieck universes below $\kappa_0$), so $D_{\kappa_0+\omega}$ and $\mathrm{Keth}^{[10]}(10^{100})$ sit well above first-order definability restricted to $V_\omega$, $V_{\kappa_{\mathrm{inacc}}}$, or $V_{\kappa_{\mathrm{Mahlo}}}$. Against informal definitions quantified over the entire proper-class universe $V$ (such as Rayo's 2007 FOST over $V$, or proper-class / higher-order extensions), assuming $\kappa_0 \in V$ lets a short formula over $V$ compute `ketherNumber`, so proper-class Rayo($10^{100}$) dominates any fixed set-model $V_{\kappa_0+\omega\cdot n}$. By Tarski's undefinability theorem, full satisfaction over the proper class $V$ cannot be defined as a ZFC set function; this repository stays inside formalized `ZFSet` models so that every proof checks in Lean 4 without leaving standard axioms.
 - **`TI` bound `2 ≤ r`.** Restricting `TI` in `ReflectionSyntax.lean` to `2 ≤ r` is equivalent to including `r = 0, 1` via relativization to $V_\kappa$ and $V_{\kappa+1}$ inside $V_{\kappa+2}$.
 - **Definable-base scope.** `def_plusω_dom` applies to the countable set of parameter-free 9-character definable ordinals $\alpha < \kappa_0$ in $V_{\kappa_0+\omega}$; the threshold $C_\alpha$ depends on the length of the defining formula.
-- **Axioms and `Classical.choose`.** Across all 38 core modules, 205 of the 1,194 unique public declarations use no axioms and the remaining 989 use subsets of `{propext, Classical.choice, Quot.sound}`. One private finiteness helper in `Kether/Diagonal.lean:39` calls `Classical.choose` directly; Levels I+ through III and `KetherNumber.lean` contain no explicit `Classical.choose` calls. `D_mono` appears only in `Kether/Diagonal.lean` and is never used in any domination theorem.
+- **Level IV scope and boundaries.** Theorem A (`literal_multivar_henkin_inconsistent`) requires no large-cardinal hypothesis; Theorems B–G are explicitly conditional on `h : ∃ κ : Ordinal.{0}, TI κ`. Unboundedness across varying coherent well-orders / weak $\mathrm{Henkin}_1$ families is not logical independence from ZFC; per-sentence truth recovery is not a uniform internal Tarski truth predicate; `garden_concrete_simultaneous_domination` dominates `FOU10_NoTheta` and `OrigLNGN_WOInf` (plus its lower chain), not the arbitrary fixed-choice `OrigLNGN h`; and `exists_*_model_dominated_by_kether` are existential corollaries. See [LEVEL4_SPEC.md](LEVEL4_SPEC.md) for all five explicit source-fidelity specifications.
+- **Axioms and `Classical.choose`.** Across all 38 v0.1.0 core modules, 205 of the 1,194 unique public declarations use no axioms and the remaining 989 use subsets of `{propext, Classical.choice, Quot.sound}`. All 34 audited Level IV theorems in `Kether/AuditLevel4.lean` likewise depend strictly on subsets of `{propext, Classical.choice, Quot.sound}` (zero custom axioms, zero `sorry`). One private finiteness helper in `Kether/Diagonal.lean:39` calls `Classical.choose` directly; Levels I+ through III and `KetherNumber.lean` contain no explicit `Classical.choose` calls. `D_mono` appears only in `Kether/Diagonal.lean` and is never used in any domination theorem.
 
 ## Building and verification
 
@@ -105,6 +119,9 @@ lake exe cache get
 lake build
 lake env lean Kether/Audit.lean
 lake env lean Kether/KetherNumber.lean
+# Level IV (v0.2.0 — Comparison/Garden):
+lake build +Kether.Comparison.Garden +Kether.AuditLevel4
+lake env lean Kether/AuditLevel4.lean
 ```
 
 To reproduce the full check on a clean Linux x86_64 VM without installing Lean locally, open [colab/Project_KETHER_Independent_Verify.ipynb](colab/Project_KETHER_Independent_Verify.ipynb) in Google Colab. The notebook verifies the 5 annotated tags, checks SHA-256 hashes of all 45 audited files, scans for forbidden keywords (`sorry`, `admit`, `axiom`, `native_decide`, `unsafe`, `partial`, and `D_mono` isolation), builds the project with live output, and checks `Kether/Audit.lean` (172 declarations), `Kether/KetherNumber.lean` (20 declarations), and all 38 core modules.
